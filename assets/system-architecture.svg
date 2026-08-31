@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img" aria-labelledby="t d">
+  <title id="t">EmpathyAI System Architecture</title>
+  <desc id="d">Multimodal processing pipeline connecting WebGL Live2D avatar, facial emotion detection, Google Gemini conversational therapy, and neural text-to-speech.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef2ff"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    
+    <marker id="m-gray" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L8,5 L0,9 Z" fill="#475569"/>
+    </marker>
+    <marker id="m-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L8,5 L0,9 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="m-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L8,5 L0,9 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="m-purple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L8,5 L0,9 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="m-orange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L8,5 L0,9 Z" fill="#ea580c"/>
+    </marker>
+
+    <style>
+      text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .title { font-size: 34px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 16px; font-weight: 400; fill: #475569; }
+      
+      .c-title { font-size: 17px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .c-sub { font-size: 13px; font-weight: 400; fill: #475569; text-anchor: middle; }
+      .c-sub-sm { font-size: 12px; font-weight: 500; fill: #64748b; text-anchor: middle; }
+      .tag { font-size: 12px; font-weight: 600; text-anchor: middle; }
+      
+      .box-client { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; filter: url(#sh); }
+      .box-server { fill: #f0fdf4; stroke: #86efac; stroke-width: 2; filter: url(#sh); }
+      .box-cv { fill: #fff7ed; stroke: #fdba74; stroke-width: 2; filter: url(#sh); }
+      .box-llm { fill: #f5f3ff; stroke: #c4b5fd; stroke-width: 2; filter: url(#sh); }
+      .box-tts { fill: #fdf2f8; stroke: #f472b6; stroke-width: 2; filter: url(#sh); }
+      .box-bottom { fill: #ffffff; stroke: #818cf8; stroke-width: 1.5; filter: url(#sh); }
+
+      .p-gray { fill: none; stroke: #64748b; stroke-width: 2.5; marker-end: url(#m-gray); }
+      .p-blue { fill: none; stroke: #2563eb; stroke-width: 2.5; marker-end: url(#m-blue); }
+      .p-green { fill: none; stroke: #16a34a; stroke-width: 2.5; marker-end: url(#m-green); }
+      .p-orange { fill: none; stroke: #ea580c; stroke-width: 2.5; marker-end: url(#m-orange); }
+      .p-purple { fill: none; stroke: #7c3aed; stroke-width: 2.5; marker-end: url(#m-purple); }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="980" rx="24" fill="url(#bg)"/>
+
+  <!-- Title Header -->
+  <text x="60" y="58" class="title">EmpathyAI multimodal system architecture</text>
+  <text x="60" y="88" class="subtitle">Live2D WebGL avatar, computer vision emotion tracking, Google Gemini therapeutic reasoning, and neural TTS</text>
+
+  <!-- ── ROW 1: CLIENT FRONTEND & DUPLEX WEBSOCKET ──────────────────────── -->
+  
+  <!-- Client: User Video & Speech Stream -->
+  <g>
+    <rect x="70" y="130" width="400" height="115" rx="16" class="box-client"/>
+    <text x="270" y="165" class="c-title">Multimodal Browser Client</text>
+    <text x="270" y="188" class="c-sub">Webcam frame stream (60 FPS base64)</text>
+    <text x="270" y="208" class="c-sub-sm">Microphone speech input · HTML5 Audio Player</text>
+    <text x="270" y="228" class="c-sub-sm">Live2D WebGL interactive avatar ("Haru")</text>
+  </g>
+
+  <!-- Duplex Arrow: Client <-> Flask Controller -->
+  <path d="M470 170 H650" class="p-blue"/>
+  <text x="560" y="158" class="tag" fill="#2563eb">Webcam frame + text</text>
+
+  <path d="M650 205 H470" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#m-green)"/>
+  <text x="560" y="225" class="tag" fill="#16a34a">TTS audio stream + reply</text>
+
+  <!-- Flask Socket.IO Controller Hub -->
+  <g>
+    <rect x="650" y="130" width="440" height="115" rx="16" class="box-server"/>
+    <text x="870" y="165" class="c-title">Flask-SocketIO Controller</text>
+    <text x="870" y="188" class="c-sub">Full duplex event coordination</text>
+    <text x="870" y="208" class="c-sub-sm">Parallel vision &amp; dialogue pipeline orchestration</text>
+    <text x="870" y="228" class="c-sub-sm">Audio stream dispatch &amp; lip-sync trigger</text>
+  </g>
+
+  <!-- ── ROW 2: COMPUTER VISION & EMOTION DETECTION ─────────────────────── -->
+  <!-- OpenCV & DeepFace Analysis -->
+  <g>
+    <rect x="70" y="340" width="440" height="180" rx="18" class="box-cv"/>
+    <text x="290" y="378" class="c-title" fill="#c2410c">Computer Vision Emotion Pipeline</text>
+    <text x="290" y="405" class="c-sub">OpenCV image decoding &amp; RGB normalization</text>
+    <text x="290" y="430" class="c-sub">MTCNN facial landmark detection</text>
+    <text x="290" y="455" class="c-sub">DeepFace emotion classifier (Happy, Sad, Angry, Fear, Neutral)</text>
+    <text x="290" y="485" class="c-sub-sm" style="font-weight:600;">Dominant confidence filter (threshold: 50%)</text>
+  </g>
+
+  <!-- Path: Server -> Vision -->
+  <path d="M720 245 V340" class="p-orange"/>
+  <text x="720" y="300" class="tag" fill="#ea580c">Raw frame</text>
+
+  <!-- Path: Vision -> Server (Dominant emotion) -->
+  <path d="M400 340 V290 H650 V210" class="p-orange"/>
+  <text x="500" y="280" class="tag" fill="#ea580c">Dominant emotion</text>
+
+  <!-- ── ROW 3: CONVERSATIONAL PSYCHOLOGIST (GEMINI) ────────────────────── -->
+  <g>
+    <rect x="580" y="340" width="580" height="180" rx="18" class="box-llm"/>
+    <text x="870" y="378" class="c-title" fill="#6d28d9">Cognitive Therapy LLM Engine (Gemini)</text>
+    <text x="870" y="405" class="c-sub">Google Gemini 2.0 Flash therapeutic persona</text>
+    <text x="870" y="430" class="c-sub">Multimodal context fusion: [Facial emotion + User speech]</text>
+    <text x="870" y="455" class="c-sub">Affective mismatch detection (e.g. smiling while sad)</text>
+    <text x="870" y="485" class="c-sub-sm" style="font-weight:600;">Persistent multi-turn memory buffer (chat_memory.json)</text>
+  </g>
+
+  <!-- Path: Server -> LLM -->
+  <path d="M870 245 V340" class="p-purple"/>
+  <text x="870" y="300" class="tag" fill="#7c3aed">User text + emotion</text>
+
+  <!-- ── ROW 4: NEURAL TEXT-TO-SPEECH (EDGE TTS) ────────────────────────── -->
+  <g>
+    <rect x="1220" y="340" width="310" height="180" rx="18" class="box-tts"/>
+    <text x="1375" y="378" class="c-title" fill="#be185d">Neural Voice Synthesis</text>
+    <text x="1375" y="408" class="c-sub">Microsoft Edge TTS Engine</text>
+    <text x="1375" y="435" class="c-sub">en-US-AriaNeural voice model</text>
+    <text x="1375" y="460" class="c-sub">AudioSegment MP3/WAV export</text>
+    <text x="1375" y="485" class="c-sub-sm">Streaming audio buffering</text>
+  </g>
+
+  <!-- Path: LLM -> TTS -->
+  <path d="M1160 430 H1220" class="p-purple"/>
+  <text x="1190" y="418" class="tag" fill="#7c3aed">Text</text>
+
+  <!-- Path: TTS -> Server -->
+  <path d="M1375 340 V200 H1090" class="p-purple"/>
+  <text x="1230" y="190" class="tag" fill="#7c3aed">Synthesized MP3</text>
+
+  <!-- ── ROW 5: AVATAR LIP-SYNC & WEBGL RENDERING ───────────────────────── -->
+  <g>
+    <rect x="70" y="600" width="1460" height="230" rx="20" class="box-client"/>
+    <text x="800" y="640" class="c-title" style="font-size:20px;" fill="#1e40af">Live2D Avatar &amp; Audio Reactive Canvas</text>
+    
+    <!-- Sub cards -->
+    <rect x="110" y="670" width="400" height="120" rx="14" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="310" y="705" class="c-title" style="font-size:15px;">Live2D WebGL Model ("Haru")</text>
+    <text x="310" y="730" class="c-sub">Real-time eye-tracking &amp; breathing</text>
+    <text x="310" y="755" class="c-sub-sm">Morph targets for emotional expressions</text>
+
+    <rect x="600" y="670" width="400" height="120" rx="14" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="800" y="705" class="c-title" style="font-size:15px;">Audio Reactive Lip-Sync</text>
+    <text x="800" y="730" class="c-sub">Web Audio API AnalyserNode</text>
+    <text x="800" y="755" class="c-sub-sm">Dynamic mouth open parameter morphing</text>
+
+    <rect x="1090" y="670" width="400" height="120" rx="14" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="1290" y="705" class="c-title" style="font-size:15px;">Visual Waveform Overlay</text>
+    <text x="1290" y="730" class="c-sub">Real-time speech frequency visualizer</text>
+    <text x="1290" y="755" class="c-sub-sm">Interactive volume and microphone controls</text>
+  </g>
+
+  <!-- ── BOTTOM FOOTER BAR ──────────────────────────────────────────────── -->
+  <g>
+    <rect x="250" y="880" width="1100" height="60" rx="16" class="box-bottom"/>
+    <text x="800" y="906" class="c-title">Python 3 · Flask-SocketIO · Google Gemini 2.0 Flash · DeepFace · Edge-TTS · Live2D WebGL</text>
+    <text x="800" y="928" class="c-sub">Real-time affective computing combining computer vision, emotional dissonance analysis, and interactive avatar synthesis</text>
+  </g>
+</svg>

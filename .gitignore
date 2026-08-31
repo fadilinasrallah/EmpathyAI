@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.env
+chat_memory.json
+test_memory.json
+static/audio/*.mp3
+venv/
+.DS_Store

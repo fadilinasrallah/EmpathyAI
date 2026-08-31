@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Psychologue On Call</title>
+  <script>
+    window.APP_BASE = '/ai';
+    (function () {
+      const kill = () => document.querySelectorAll('script[src*="livereload"],script[src*="browser-sync"]').forEach(s => s.remove());
+      kill(); new MutationObserver(kill).observe(document.documentElement, { childList: true, subtree: true });
+    })();
+  </script>
+  <style>
+    :root {
+      --primary: #6a5acd;
+      --primary-light: #8a7add;
+      --primary-dark: #483d8b;
+      --light: #f8f9fa;
+      --success: #28a745;
+      --danger: #dc3545;
+    }
+
+    *,
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: none;
+      color: var(--light);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url(office.png) no-repeat center center fixed;
+      background-size: cover;
+      filter: blur(10px);
+      z-index: -1;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+    }
+
+    .header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 70%, transparent 100%);
+      text-align: center;
+      z-index: 5;
+    }
+
+    .title {
+      font-weight: 700;
+      font-size: 32px;
+      margin-bottom: 10px;
+      width: 160px;
+      background: linear-gradient(45deg, #fff, var(--primary-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #ddd;
+      line-height: 1.6;
+      max-width: 800px;
+      margin: 0 auto;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+      text-align: center;
+    }
+
+    #canvas {
+      flex: 1;
+      width: 100%;
+      display: block;
+    }
+
+    .status {
+      position: absolute;
+      top: 100px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 8px 16px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 20;
+    }
+
+    .status-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #888;
+    }
+
+    .status-indicator.active {
+      background: var(--success);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+      }
+
+      50% {
+        opacity: 0.6;
+        box-shadow: 0 0 0 5px rgba(40, 167, 69, 0);
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 10;
+    }
+
+    .btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 120px;
+      transition: all 0.3s ease;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(106, 90, 205, 0.4);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger), #c82333);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(220, 53, 69, 0.4);
+    }
+
+    .slider-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 200px;
+      flex-grow: 1;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #ddd;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+    }
+
+    input[type=range]:focus {
+      outline: none;
+    }
+
+    .visualization {
+      width: 100%;
+      height: 60px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #waveform {
+      width: 100%;
+      height: 100%;
+    }
+
+    .audio-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.1s linear;
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    #chatPanel {
+      position: fixed;
+      top: 120px;
+      left: 20px;
+      width: 320px;
+      max-height: 60vh;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      color: #fff;
+      z-index: 999;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    #chatPanel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #chatPanel::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 3px;
+    }
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-bubble {
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      max-width: 85%;
+      word-break: break-word;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .chat-bubble.assistant {
+      background: rgba(255, 255, 255, 0.2);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      margin-right: auto;
+    }
+
+    .chat-bubble.user {
+      background: rgba(106, 90, 205, 0.5);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      margin-left: auto;
+    }
+
+    @media (max-width:768px) {
+      .header {
+        padding: 15px 10px;
+      }
+
+      .title {
+        font-size: 24px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+      }
+
+      .controls {
+        padding: 10px;
+      }
+
+      .btn {
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+
+      #chatPanel {
+        width: calc(100% - 40px);
+        left: 20px;
+        right: 20px;
+        max-height: 40vh;
+      }
+    }
+  </style>
+  <!-- Dependencies -->
+  <!-- Cubism 4 runtime (required for Cubism 3/4 models) -->
+  <script src="https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js"></script>
+  <!-- ([codepen.io](https://codepen.io/guansss/pen/oNzoNoz/left?editors=1010&utm_source=chatgpt.com)) -->
+  <!-- Cubism 2.1 runtime -->
+  <script src="https://cdn.jsdelivr.net/gh/dylanNew/live2d/webgl/Live2D/lib/live2d.min.js"></script>
+  <!-- citeturn1search0 -->
+  <!-- PixiJS library -->
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@6.5.2/dist/browser/pixi.min.js"></script>
+  <!-- ([codepen.io](https://codepen.io/guansss/pen/oNzoNoz/left?editors=1010&utm_source=chatgpt.com)) -->
+  <!-- Pixi Live2D plugin (supports both Cubism 2.1 and 4) -->
+  <script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display/dist/index.min.js"></script>
+  <!-- citeturn1search0 -->
+  <!-- Socket.IO for chat integration -->
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="logo.webp" class="title"/>
+      <p class="subtitle">Welcome to Psychologue On Call—your safe space, available anytime you need to talk!</p>
+    </div>
+    <canvas id="canvas"></canvas>
+    <div class="status">
+      <div class="status-indicator" id="statusIndicator"></div>
+      <span id="statusText">Ready</span>
+    </div>
+    <div class="controls">
+      <button id="playBtn" class="btn btn-primary"><span id="playIcon">▶</span> Play</button>
+      <button id="stopBtn" class="btn btn-danger"><span>■</span> Stop</button>
+      <div class="slider-container">
+        <div class="slider-label"><span>Volume</span><span id="volumeValue">100%</span></div>
+        <input type="range" id="volumeSlider" min="0" max="100" value="100" />
+        <div class="visualization"><canvas id="waveform"></canvas>
+          <div class="audio-progress" id="audioProgress"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <video id="cam" width="160" height="120" autoplay muted playsinline style="display:none"></video>
+  <script>
+    (async () => {
+      const $ = id => document.getElementById(id), log = (...m) => console.log('[Psychologue]', ...m);
+
+      const chatPanel = document.createElement('div');
+      chatPanel.id = 'chatPanel'; document.body.appendChild(chatPanel);
+      async function updateChat() {
+        try {
+          const res = await fetch(window.APP_BASE + '/chat_memory.json'); if (!res.ok) throw new Error('Network response was not ok');
+          const data = await res.json();
+          const chatContainer = document.createElement('div'); chatContainer.className = 'chat-container';
+          data.forEach(item => { const bubble = document.createElement('div'); bubble.className = `chat-bubble ${item.role}`; bubble.textContent = item.text; chatContainer.appendChild(bubble); });
+          chatPanel.innerHTML = ''; chatPanel.appendChild(chatContainer); chatPanel.scrollTop = chatPanel.scrollHeight;
+        } catch (e) { console.error('Failed to load chat memory:', e); }
+      }
+      updateChat(); setInterval(updateChat, 2000);
+
+
+      const app = new PIXI.Application({ view: $('canvas'), resizeTo: window, backgroundAlpha: 0, antialias: true });
+      function updateStatus(msg, active) { $('statusText').textContent = msg; $('statusIndicator').classList[active ? 'add' : 'remove']('active'); }
+      updateStatus('Loading model…', true);
+      let model;
+      try {
+        model = await PIXI.live2d.Live2DModel.from('haru/haru_greeter_t03.model3.json', { autoInteract: false });
+        model.anchor.set(0.4);
+        model.scale.set(0.55);
+        app.stage.addChild(model);
+        app.ticker.add(delta => {
+          model.update(delta);
+          if (model.internalModel && model.internalModel.coreModel) {
+            // Check both _parameters and parameters properties
+            const params = model.internalModel.coreModel._parameters || model.internalModel.coreModel.parameters || {};
+            if (!window.__loggedParams) {
+              window.__loggedParams = true;
+              console.log("Available Parameter IDs:", Object.keys(params));
+            }
+            // Force crossed arms using the parameter names from your parameters list
+            if (
+              params["Paramarmla"] !== undefined &&
+              params["Paramarmlb"] !== undefined &&
+              params["Paramarmra"] !== undefined &&
+              params["Paramarmrb"] !== undefined
+            ) {
+              model.internalModel.coreModel.setParameterValueById("Paramarmla", 1.0);
+              model.internalModel.coreModel.setParameterValueById("Paramarmlb", 1.0);
+              model.internalModel.coreModel.setParameterValueById("Paramarmra", -1.0);
+              model.internalModel.coreModel.setParameterValueById("Paramarmrb", -1.0);
+            }
+          }
+        });
+        const resizeModel = () => model.position.set(app.screen.width * 0.43, app.screen.height * 1);
+        resizeModel(); window.addEventListener('resize', resizeModel);
+        updateStatus('Ready', false);
+      } catch (error) { console.error('Failed to load Live2D model:', error); updateStatus('Model error', false); }
+
+
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)(), analyser = audioCtx.createAnalyser(); analyser.fftSize = 1024; const waveform = new Uint8Array(analyser.frequencyBinCount);
+      let audio = null, tickerHandle = null, audioSource = null, currentIntensity = 30.0;
+      let prevMouth = 0;
+      let sustainedHighFrames = 0;
+
+      function createAudio(src) {
+        if (audio) { audio.pause(); audio.removeEventListener('ended', onAudioEnded); audio.removeEventListener('timeupdate', onTimeUpdate); if (audioSource) audioSource.disconnect(); }
+        audio = new Audio(); audio.crossOrigin = 'anonymous'; audio.src = src.startsWith('/static') ? window.location.origin + window.APP_BASE + src : src; audio.load();
+        audio.addEventListener('canplaythrough', () => { audioSource = audioCtx.createMediaElementSource(audio); audioSource.connect(analyser); analyser.connect(audioCtx.destination); }, { once: true });
+        audio.volume = $('volumeSlider').value / 100; audio.addEventListener('ended', onAudioEnded); audio.addEventListener('timeupdate', onTimeUpdate); audio.addEventListener('error', onAudioError);
+      }
+      function onAudioError() { updateStatus('Audio error', false); }
+      function onTimeUpdate() { if (audio && audio.duration) { $('audioProgress').style.width = `${(audio.currentTime / audio.duration) * 100}%`; drawWaveform(); } }
+      function onAudioEnded() { stopAudio(); }
+      async function playAudio() { if (!audio) { updateStatus('No audio loaded', false); return; } try { await audioCtx.resume(); await audio.play(); $('playIcon').textContent = '⏸'; updateStatus('Playing', true); if (tickerHandle) app.ticker.remove(tickerHandle); tickerHandle = app.ticker.add(lipSyncTick); initWaveformCanvas(); } catch (err) { console.error('Playback failed:', err); updateStatus('Playback error', false); } }
+      function pauseAudio() { if (audio) audio.pause(); $('playIcon').textContent = '▶'; updateStatus('Paused', false); if (tickerHandle) app.ticker.remove(tickerHandle); }
+      function stopAudio() { if (audio) { audio.pause(); audio.currentTime = 0; } $('playIcon').textContent = '▶'; updateStatus('Stopped', false); $('audioProgress').style.width = '0%'; if (tickerHandle) { app.ticker.remove(tickerHandle); model.internalModel.coreModel.setParameterValueById('ParamMouthOpenY', 0); } }
+
+      function lipSyncTick() {
+        if (!model) return;
+
+        analyser.getByteTimeDomainData(waveform);
+        let sum = 0;
+        for (let i = 0; i < waveform.length; i++) {
+          sum += Math.abs(waveform[i] - 128);
+        }
+        const amp = (sum / waveform.length) / 128;
+        const v = Math.min(amp * currentIntensity, 1);
+
+
+        const dynamicAlpha = (v < 1) ? 1 : 1;
+        prevMouth = prevMouth + (v - prevMouth) * dynamicAlpha;
+
+
+        if (v > 1) {
+          sustainedHighFrames++;
+          if (sustainedHighFrames > 10) {
+            prevMouth = 0;
+            sustainedHighFrames = 0;
+          }
+        } else {
+          sustainedHighFrames = 0;
+        }
+
+        model.internalModel.coreModel.setParameterValueById('ParamMouthOpenY', prevMouth * 0.7);
+      }
+
+      function initWaveformCanvas() { const c = $('waveform'); c.width = c.offsetWidth; c.height = c.offsetHeight; c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+      function drawWaveform() { if (!audio || audio.paused) return; const c = $('waveform'), ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height); analyser.getByteTimeDomainData(waveform); ctx.beginPath(); ctx.lineWidth = 2; const grad = ctx.createLinearGradient(0, 0, c.width, 0); grad.addColorStop(0, 'rgba(106,90,205,0.8)'); grad.addColorStop(0.5, 'rgba(138,122,221,1)'); grad.addColorStop(1, 'rgba(106,90,205,0.8)'); ctx.strokeStyle = grad; const sliceWidth = c.width / waveform.length; let x = 0; for (let i = 0; i < waveform.length; i++) { const y = (waveform[i] / 128.0) * c.height / 2; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); x += sliceWidth; } ctx.lineTo(c.width, c.height / 2); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(106,90,205,0.4)'; ctx.stroke(); requestAnimationFrame(drawWaveform); }
+
+      $('playBtn').onclick = () => audio && !audio.paused ? pauseAudio() : playAudio(); $('stopBtn').onclick = stopAudio; $('volumeSlider').oninput = e => { const vol = e.target.value; $('volumeValue').textContent = `${vol}%`; if (audio) audio.volume = vol / 100; };
+
+      let socket;
+      try { socket = io('http://localhost:5000', { transports: ['websocket'], reconnectionAttempts: 5 }); socket.on('connect', () => { log('Connected to server'); updateStatus('Connected', true); }); socket.on('bot_reply', msg => { log('Bot reply:', msg.advice); createAudio(msg.audio + '?ts=' + Date.now()); playAudio(); }); } catch (err) { console.error('Socket error:', err); updateStatus('Connection error', false); }
+
+
+      const cam = $('cam'); let camOK = false;
+
+      function snapFrame() {
+
+        return '';
+      }
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { updateStatus('Speech recognition not supported', false); return; }
+      const rec = new SR(); rec.continuous = true; rec.lang = 'en-US'; rec.interimResults = false;
+      rec.onresult = e => { const r = e.results[e.results.length - 1]; if (!r.isFinal) return; const text = r[0].transcript.trim(); if (!text) return; log('User said:', text); updateStatus('Processing...', true); if (socket && socket.connected) socket.emit('user_input', { text, frame: snapFrame() }); };
+      rec.onend = () => { try { rec.start(); updateStatus('Listening...', true); } catch { } };
+      rec.onerror = err => { if (err.error !== 'not-allowed' && err.error !== 'service-not-allowed') { try { rec.start(); } catch { } } };
+      try { rec.start(); updateStatus('Listening...', true); } catch (err) { updateStatus('Speech recognition error', false); }
+      window.addEventListener('resize', () => { if ($('waveform')) initWaveformCanvas(); });
+    })();
+  </script>
+</body>
+
+</html>
